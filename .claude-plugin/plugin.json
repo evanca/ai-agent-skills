@@ -2,7 +2,7 @@
   "name": "ai-agent-skills",
   "displayName": "AI Agent Skills",
   "version": "1.0.0",
-  "description": "Agent loops, AI scope QA, prompt cache diagnostics, and Firebase on disposable Google accounts.",
+  "description": "Agent loops, AI scope QA, decision models for app backends, prompt cache diagnostics, and Firebase on disposable Google accounts.",
   "author": {
     "name": "Ivanna Kaceviča",
     "url": "https://happycode.studio"
@@ -14,6 +14,7 @@
     "agent-skills",
     "agent-loops",
     "automation",
+    "decision-models",
     "claude-api",
     "prompt-caching",
     "claude-code",

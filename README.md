@@ -1,6 +1,6 @@
 # AI Agent Skills for Claude Code, Codex, Cursor, Antigravity, and Other AI Coding Agents
 
-**Agent skills your coding agent loads by itself: design agent loops that stop when they should, test an app AI's scope boundaries, find out why a Claude prompt cache keeps missing, and get Firebase AI Logic running on a disposable Google account.**
+**Agent skills your coding agent loads by itself: design agent loops that stop when they should, test an app AI's scope boundaries, swap an LLM for a cheaper decision model where it fits, find out why a Claude prompt cache keeps missing, and get Firebase AI Logic running on a disposable Google account.**
 
 A skill is a folder with a `SKILL.md` file. Your agent reads the description, decides a task matches, and pulls in the guidance. You don't paste anything into a rules file or remember to `@`-mention a doc.
 
@@ -32,7 +32,7 @@ This repo is also a plugin marketplace, so agents that support plugins can insta
 /plugin install ai-agent-skills@ai-agent-skills
 ```
 
-Skills then load as `ai-agent-skills:loop-designer`, `ai-agent-skills:cache-diagnostics`, `ai-agent-skills:ai-scope-qa`, and `ai-agent-skills:use-disposable-google-account-for-firebase`.
+Skills then load as `ai-agent-skills:loop-designer`, `ai-agent-skills:cache-diagnostics`, `ai-agent-skills:ai-scope-qa`, `ai-agent-skills:use-decision-model`, and `ai-agent-skills:use-disposable-google-account-for-firebase`.
 
 **Codex** — [plugins](https://developers.openai.com/codex/plugins/build):
 
@@ -65,6 +65,7 @@ Prefer to do it by hand? Copy or symlink any skill folder into your agent's skil
 | [`loop-designer`](./skills/loop-designer) | Automating a recurring task, building a retry-until-green loop, or debugging a loop that stalls or burns tokens |
 | [`cache-diagnostics`](./skills/cache-diagnostics) | Finding out why a Claude prompt cache keeps missing or a turn costs more than expected |
 | [`ai-scope-qa`](./skills/ai-scope-qa) | Testing an app AI's scope boundaries, false refusals, topic drift, or prompt injection |
+| [`use-decision-model`](./skills/use-decision-model) | Adding a classification, routing, moderation, gate or judging feature to an app backend, or an LLM call that only returns a label costs too much |
 | [`use-disposable-google-account-for-firebase`](./skills/use-disposable-google-account-for-firebase) | Testing Firebase on a temporary hackathon, workshop or lab Google account, or setting up AI Logic with App Check on a short-lived project |
 
 ### loop-designer
@@ -98,6 +99,12 @@ Builds contextual conversation tests for an app's AI: legitimate tasks, ambiguou
 
 Includes a [prompt checklist](./skills/ai-scope-qa/references/prompt-checklist.md), [case design and evaluation guidance](./skills/ai-scope-qa/references/case-design.md), and [primary references](./skills/ai-scope-qa/references/sources.md). Expectations come from the app's own policy and supported actions.
 
+### use-decision-model
+
+Decision models answer a fixed-choice question (yes/no, a category, a score) with calibrated probabilities in one forward pass, at a fraction of an LLM's cost and latency. The skill picks one only when two gates pass: the task fits (code consumes a choice, nothing needs writing or explaining, "unsure" has somewhere to go) and it is cheaper once an eval set and a second integration are counted.
+
+It covers which common app features suit a decision model, a cost formula, confidence thresholds with an LLM or safe-default fallback, gates that fail closed, shadow-mode rollout, and evaluation before cutover. A [provider comparison](./skills/use-decision-model/references/providers.md) covers Gemini Decisions, Perplexity Decider, TypeSafe Jev, open weights, and a logprob fallback on a regular LLM.
+
 ### use-disposable-google-account-for-firebase
 
 Hackathons and workshops hand out Google accounts with funded Cloud projects that are deleted a few days later. This skill gets a hello world calling Gemini through Firebase AI Logic, with App Check verifying each request, without touching the owner's own projects, billing, or sign-ins.
@@ -113,6 +120,8 @@ Each skill condenses the documentation of the tools it covers. The vendors own t
 **cache-diagnostics** — [Cache diagnostics](https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics) · [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
 
 **ai-scope-qa** — [Out-of-scope prediction (Larson et al., 2019)](https://aclanthology.org/D19-1131/) · [CheckList behavioral testing (Ribeiro et al., 2020)](https://aclanthology.org/2020.acl-main.442/) · [Dialogflow CX test cases](https://docs.cloud.google.com/dialogflow/cx/docs/concept/test-case) · [OWASP LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html). See the skill's [source and license record](./skills/ai-scope-qa/references/sources.md).
+
+**use-decision-model** — [Gemini Decisions API](https://aistudio.google.com/docs/decisions-api) · [Perplexity Decisions](https://docs.perplexity.ai/docs/decisions/decisions.md) · [TypeSafe Jev](https://docs.typesafe.ai/introduction/quickstart.md) · [Thoughtworks Radar](https://www.thoughtworks.com/radar/platforms/decision-models) · [Large Decision Models (arXiv)](https://arxiv.org/abs/2610.15501). See the skill's [sources](./skills/use-decision-model/references/sources.md).
 
 **use-disposable-google-account-for-firebase** — [Add Firebase to an existing Google Cloud project](https://firebase.google.com/docs/projects/use-firebase-with-existing-cloud-project) · [Firebase AI Logic](https://firebase.google.com/docs/ai-logic/get-started) · [App Check with AI Logic](https://firebase.google.com/docs/ai-logic/app-check) · [App Check debug provider](https://firebase.google.com/docs/app-check/web/debug-provider) · [gcloud configurations](https://cloud.google.com/sdk/docs/configurations)
 

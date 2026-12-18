@@ -4,13 +4,13 @@
     "name": "Ivanna Kaceviča"
   },
   "metadata": {
-    "description": "AI agent skills for Claude Code, Codex, Cursor, and other coding agents: agent loop design, AI scope QA, Claude prompt cache diagnostics, and Firebase AI Logic on disposable Google accounts."
+    "description": "AI agent skills for Claude Code, Codex, Cursor, and other coding agents: agent loop design, AI scope QA, decision models for app backends, Claude prompt cache diagnostics, and Firebase AI Logic on disposable Google accounts."
   },
   "plugins": [
     {
       "name": "ai-agent-skills",
       "source": ".",
-      "description": "Agent loops, AI scope QA, prompt cache diagnostics, and Firebase on disposable Google accounts."
+      "description": "Agent loops, AI scope QA, decision models for app backends, prompt cache diagnostics, and Firebase on disposable Google accounts."
     }
   ]
 }

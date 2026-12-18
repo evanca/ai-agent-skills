@@ -1,0 +1,4 @@
+interface:
+  display_name: "Use Decision Model"
+  short_description: "Choose a decision model over an LLM when it fits and costs less"
+  default_prompt: "Use $use-decision-model to check whether this app's AI feature should use a decision model instead of an LLM, and implement it if both the fit and cost gates pass."

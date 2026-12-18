@@ -24,6 +24,13 @@
       ]
     },
     {
+      "title": "App AI features",
+      "description": "Choosing and integrating decision models instead of LLMs for classification, routing, gates and judging in app backends.",
+      "skills": [
+        "use-decision-model"
+      ]
+    },
+    {
       "title": "Firebase",
       "description": "Testing Firebase AI Logic and App Check on temporary, disposable or lab Google accounts.",
       "skills": [
