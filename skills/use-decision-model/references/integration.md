@@ -126,7 +126,7 @@ async function decide(schema: DecisionSchema, text: string, signal: AbortSignal)
 }
 ```
 `llmFallback()` asks the existing LLM for one of the same codes with structured
-output, and returns `"other"` if the answer is not a valid code.
+output, and returns `SAFE_DEFAULT` if the answer is not a valid code (for a yes/no gate, set it to the restrictive code, such as `no`).
 
 For a **gate** (moderation, permissions, spending), the safe default is the
 restrictive outcome: block, queue for review, or ask the user. Never let a
