@@ -49,34 +49,41 @@ type Decision = {
   source: "decision-model" | "llm" | "default";
 };
 
-const ACCEPT = 0.85;   // tune on the validation split
-const DEFER = 0.5;     // between DEFER and ACCEPT: ask the LLM
+const ACCEPT = 0.85;          // tune on the validation split
+const DEFER = 0.5;            // between DEFER and ACCEPT: ask the LLM
+const SAFE_DEFAULT = "other"; // for a gate: the restrictive outcome
 const TIMEOUT_MS = 800;
 
 export async function triage(text: string): Promise<Decision> {
   const schema = ticketTriage;
+  let probs: Record<string, number> = {};
   try {
-    const probs = await withTimeout(decide(schema, text), TIMEOUT_MS);
-    const [code, p] = top(probs);
-    if (p >= ACCEPT && code !== "other") return log(schema, text, { code, probs, source: "decision-model" });
-    if (p >= DEFER) return log(schema, text, await llmFallback(schema, text, probs));
-    return log(schema, text, { code: "other", probs, source: "default" });
+    probs = await decide(schema, text, AbortSignal.timeout(TIMEOUT_MS));
   } catch {
-    // Provider down or slow: the LLM path, or the safe default for a gate.
-    return log(schema, text, await llmFallback(schema, text, {}));
+    // Provider down or slow: fall through to the LLM.
   }
+
+  const entries = Object.entries(probs).sort((a, b) => b[1] - a[1]);
+  const [code, p] = entries[0] ?? [SAFE_DEFAULT, 0];
+  // A confident answer is final, "other" included: that is where the savings come from.
+  if (p >= ACCEPT) return log(schema, text, { code, probs, source: "decision-model" });
+  if (p >= DEFER || entries.length === 0) return log(schema, text, await safeLlm(schema, text, probs));
+  return log(schema, text, { code: SAFE_DEFAULT, probs, source: "default" });
 }
 
-function top(probs: Record<string, number>): [string, number] {
-  return Object.entries(probs).sort((a, b) => b[1] - a[1])[0] as [string, number];
-}
-
-function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
-  return Promise.race([p, new Promise<T>((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
+async function safeLlm(schema: DecisionSchema, text: string, probs: Record<string, number>): Promise<Decision> {
+  try {
+    return await llmFallback(schema, text, probs);
+  } catch {
+    return { code: SAFE_DEFAULT, probs, source: "default" }; // never throw past a gate
+  }
 }
 
 // log() writes the record described under Logging and returns the decision.
 ```
+
+If a confident `other` should go to a person rather than stop there, route it to
+the review queue explicitly; do not pay for an LLM call on it.
 
 `decide()` returns `{ [code]: probability }` normalised over the schema's options.
 A sketch for the Gemini Decisions REST endpoint, with fields as its docs show them
@@ -84,16 +91,21 @@ in December 2026 (check the `criteria` and answer fields against the current pag
 several questions in one request when the same input has several):
 
 ```ts
-async function decide(schema: DecisionSchema, text: string): Promise<Record<string, number>> {
+const TYPE = { yes_no: "noul", choice: "choice", score: "score" } as const;
+
+// Sketch for kind "choice". For "yes_no", send no criteria and read the noul
+// probability; for "score", criteria is an ordered array of levels.
+async function decide(schema: DecisionSchema, text: string, signal: AbortSignal): Promise<Record<string, number>> {
   const res = await fetch("https://generativelanguage.googleapis.com/v1beta/decisions", {
     method: "POST",
+    signal,
     headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
     body: JSON.stringify({
       model: "gemini-decision-2",
       input: text,
       questions: {
         [schema.id]: {
-          type: "choice",
+          type: TYPE[schema.kind],
           instructions: schema.question,
           criteria: Object.fromEntries(schema.options.map((o) => [o.code, o.meaning])),
         },

@@ -27,10 +27,10 @@ question, or a confidence threshold.
 |---|---|---|---|
 | Docs | [Decisions API](https://aistudio.google.com/docs/decisions-api) | [Decisions](https://docs.perplexity.ai/docs/decisions/decisions.md) | [Quickstart](https://docs.typesafe.ai/introduction/quickstart.md) |
 | Endpoint | `POST https://generativelanguage.googleapis.com/v1beta/decisions` | `POST https://api.perplexity.ai/v1/decisions` | `POST https://api.typesafe.ai/v1/systemone` |
-| SDK | `google-genai` / `@google/genai` ≥ 3.2, `client.decisions.create` | `perplexityai` / `@perplexity-ai/perplexity_ai`, `client.decisions.create` | `typesafe-sdk` / `@typesafe-ai/sdk`, `system_one` |
-| Models | `gemini-decision-2`, `gemini-decision-1` | `pplx-decider-v1.3` (27B), `pplx-decider-flash-v1.3` (4B) | `jev-1.16.0` (24-month support), `jev-latest` |
-| Input price, per 1M tokens | $0.10 ([pricing](https://aistudio.google.com/docs/pricing)) | $0.02; Flash $0.01 | $0.042 |
-| Inputs | text, image, audio, video, PDF | text | text, PNG/JPEG |
+| SDK | `google-genai` / `@google/genai` ≥ 3.2, `client.decisions.create` | `perplexityai` / `@perplexity-ai/perplexity_ai`, `client.decisions.create` | `typesafe-sdk` / `@typesafe-ai/sdk`, `system_one` / `systemOne` |
+| Models | `gemini-decision-2`, `gemini-decision-1` | `pplx-decider-v1.3` (27B), `pplx-decider-flash-v1.3` (4B) | `jev-1.16.0` (24-month support); `jev-latest` still points to 1.14.0 |
+| Input price, per 1M tokens | $0.10 ([pricing](https://aistudio.google.com/docs/pricing)) | $0.02; Flash $0.01 | $0.042 (US-only endpoint 1.1×) |
+| Inputs | text, image, audio, video, PDF | text, PNG/JPEG/WebP (up to 8 images) | text, PNG/JPEG |
 | Context | 262,144 tokens | 256K | 64k (262k opt-in) |
 | Options | 2–255; 1–1,000 questions a request | up to 255 choices, 10 score levels | not stated |
 | Extras | `confidence` on every answer | `locate` spans, web grounding, Batch API (50k a file) | `box` image locations |
@@ -39,15 +39,16 @@ question, or a confidence threshold.
 
 Notes that change code:
 
-- **Gemini:** option keys are sorted alphabetically, so name the fallback `other`,
-  not `none_of_the_above`. Decision 1 clamps `noul` to 0.01–0.99; Decision 2 does
+- **Gemini:** option keys are sorted alphabetically and exact ties go to the first
+  key, so name the fallback `other`, not `none_of_the_above`, which would win ties. Decision 1 clamps `noul` to 0.01–0.99; Decision 2 does
   not, so thresholds tuned on one do not carry over. Google's launch post reports
   150–250 ms end to end. Do not send personal data on the free tier.
 - **Perplexity:** `confidence` for a choice is `(p_top − 1/n) / (1 − 1/n)`, not the
   top probability, so it is lower than `p_top`. Identical requests can differ in
-  the second decimal place.
+  the second decimal place. The Batch API takes `pplx-decider-v1.3` (and the
+  latest aliases), not Flash.
 - **Jev:** a `noul` answer has no `confidence` field; threshold the probability.
-  OpenRouter also serves Jev as a third-party route.
+  Pin `jev-1.16.0` rather than `jev-latest`.
 
 Minimal request (Gemini REST, from its docs):
 
@@ -65,8 +66,9 @@ Minimal request (Gemini REST, from its docs):
 
 - Already on Firebase or Google Cloud, or the input is an image, audio or a PDF:
   **Gemini Decisions**, paid tier.
-- Lowest price at volume, or bulk relabelling through a batch file: **Perplexity
-  Decider**; try Flash first and move up if accuracy falls short.
+- Lowest price at volume: **Perplexity Decider**; try Flash for synchronous calls
+  and move up if accuracy falls short. Bulk relabelling through a batch file needs
+  `pplx-decider-v1.3`.
 - A pinned model with a long support window, or a self-hosted twin of the same
   API: **Jev** (`jev-1.16.0`), or OpenJev for non-commercial use.
 

@@ -49,13 +49,17 @@ llm_cost  = requests × (input_tokens × in_price + (output + reasoning tokens) 
 dm_cost   = requests × input_tokens × dm_in_price               # output is free
           + deferred_share × llm_cost                          # cascade, if used
 one_off   = labelling an eval set + integration + another vendor key and failure mode
-switch if (llm_cost − dm_cost) × months_you_expect_to_run > one_off
-       or the latency budget rules the LLM out (inline gates, per-keystroke checks,
-          bulk backfills that must finish in minutes)
+switch only if dm_cost < llm_cost
+           and (llm_cost − dm_cost) × months_you_expect_to_run > one_off
 ```
 
+A latency budget the LLM cannot meet (inline gates, per-keystroke checks, bulk
+backfills that must finish in minutes) can justify a longer payback period. It
+never justifies a higher running cost: if `dm_cost ≥ llm_cost`, keep the LLM.
+
 Hosted decision models bill input tokens only, and several questions about the
-same input go in one request. Checking five flags costs about the same as one.
+same input go in one request. Checking five flags costs close to one check: only
+the extra instructions and options add input tokens.
 
 At low volume, the LLM you already call usually wins: savings of a few dollars a
 month do not pay for an eval set and a second integration. Decision models pay

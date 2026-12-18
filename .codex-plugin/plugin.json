@@ -24,7 +24,7 @@
   "interface": {
     "displayName": "AI Agent Skills",
     "shortDescription": "Agent loops, AI scope QA, decision models for app backends, prompt cache diagnostics, and Firebase on disposable Google accounts.",
-    "longDescription": "Design agent loops with explicit triggers, verification, and stop conditions, then bind them to Claude Code, the Claude Agent SDK, Codex CLI, or OpenClaw. Diagnose Claude prompt cache misses with the cache diagnostics beta and a bundled probe script. Build contextual conversation tests for app AI scope boundaries, false refusals, and prompt injection. Set up Firebase AI Logic with App Check on a temporary lab Google account without touching permanent projects or billing.",
+    "longDescription": "Design agent loops with explicit triggers, verification, and stop conditions, then bind them to Claude Code, the Claude Agent SDK, Codex CLI, or OpenClaw. Diagnose Claude prompt cache misses with the cache diagnostics beta and a bundled probe script. Build contextual conversation tests for app AI scope boundaries, false refusals, and prompt injection. Choose a decision model over an LLM for classification, routing, gates and judging in app backends only when it fits and costs less. Set up Firebase AI Logic with App Check on a temporary lab Google account without touching permanent projects or billing.",
     "developerName": "Ivanna Kaceviča",
     "websiteURL": "https://happycode.studio"
   }
