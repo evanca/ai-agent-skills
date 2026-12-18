@@ -40,7 +40,7 @@ question, or a confidence threshold.
 Notes that change code:
 
 - **Gemini:** option keys are sorted alphabetically and exact ties go to the first
-  key, so name the fallback `other`, not `none_of_the_above`, which would win ties. Decision 1 clamps `noul` to 0.01–0.99; Decision 2 does
+  key, so name the fallback `other`, not `none_of_the_above`, which would win ties. Decision 1 outputs `noul` within 0.01–0.99; Decision 2 does
   not, so thresholds tuned on one do not carry over. Google's launch post reports
   150–250 ms end to end. Do not send personal data on the free tier.
 - **Perplexity:** `confidence` for a choice is `(p_top − 1/n) / (1 − 1/n)`, not the

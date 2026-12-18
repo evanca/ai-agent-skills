@@ -91,11 +91,18 @@ in December 2026 (check the `criteria` and answer fields against the current pag
 several questions in one request when the same input has several):
 
 ```ts
-const TYPE = { yes_no: "noul", choice: "choice", score: "score" } as const;
-
-// Sketch for kind "choice". For "yes_no", send no criteria and read the noul
-// probability; for "score", criteria is an ordered array of levels.
+// Handles "choice" and "yes_no". A "score" question sends criteria as an ordered
+// array of levels; add it from the provider's docs before using it.
 async function decide(schema: DecisionSchema, text: string, signal: AbortSignal): Promise<Record<string, number>> {
+  if (schema.kind === "score") throw new Error("score not implemented in this sketch");
+  const question =
+    schema.kind === "yes_no"
+      ? { type: "noul", instructions: schema.question }
+      : {
+          type: "choice",
+          instructions: schema.question,
+          criteria: Object.fromEntries(schema.options.map((o) => [o.code, o.meaning])),
+        };
   const res = await fetch("https://generativelanguage.googleapis.com/v1beta/decisions", {
     method: "POST",
     signal,
@@ -103,18 +110,19 @@ async function decide(schema: DecisionSchema, text: string, signal: AbortSignal)
     body: JSON.stringify({
       model: "gemini-decision-2",
       input: text,
-      questions: {
-        [schema.id]: {
-          type: TYPE[schema.kind],
-          instructions: schema.question,
-          criteria: Object.fromEntries(schema.options.map((o) => [o.code, o.meaning])),
-        },
-      },
+      questions: { [schema.id]: question },
     }),
   });
   if (!res.ok) throw new Error(`decisions ${res.status}`);
-  const answer = (await res.json()).answers[schema.id];
-  return answer.probabilities;
+  const answer = (await res.json())?.answers?.[schema.id];
+  // yes_no schemas use the option codes "yes" and "no".
+  const probs =
+    schema.kind === "yes_no" && typeof answer?.noul === "number"
+      ? { yes: answer.noul, no: 1 - answer.noul }
+      : answer?.probabilities;
+  // Anything unexpected throws here, inside the caller's try, and goes to the fallback.
+  if (!probs || Object.keys(probs).length === 0) throw new Error("no probabilities in answer");
+  return probs;
 }
 ```
 `llmFallback()` asks the existing LLM for one of the same codes with structured
